@@ -1,3 +1,18 @@
+/* Independent backup copy of every lead submission (Cloudflare Worker + D1).
+   Fire-and-forget: never awaited, never throws. Call window.backupLead(form, data) FIRST in the submit handler. */
+(function () {
+  var URL_ = "https://lead-backup.luke-04c.workers.dev/v1/lead";
+  var SITE = "oleary";
+  window.backupLead = function (form, data) {
+    try {
+      var body = JSON.stringify({ site: SITE, form: form, page: location.href, client_ts: new Date().toISOString(), data: data });
+      var beacon = function () { try { navigator.sendBeacon && navigator.sendBeacon(URL_, new Blob([body], { type: "text/plain;charset=UTF-8" })); } catch (e) {} };
+      try {
+        fetch(URL_, { method: "POST", body: body, keepalive: body.length < 60000, mode: "cors", credentials: "omit", headers: { "Content-Type": "text/plain;charset=UTF-8" } }).catch(beacon);
+      } catch (e) { beacon(); }
+    } catch (e) {}
+  };
+})();
 /* O'Leary Holiday Lighting — site behaviour.
    Three small things: the mobile menu, the Services dropdown on touch/keyboard,
    and the FAQ accordion. Everything else is CSS. */
@@ -221,6 +236,8 @@
 
     form.addEventListener('submit', function (event) {
       if (typeof form.reportValidity === 'function' && !form.reportValidity()) return;
+      // Independent lead backup copy (fire-and-forget), before the Turnstile hold and /send-lead-notification.
+      try { if (window.backupLead) { var bk = collectFormFields(form); delete bk['cf-turnstile-response']; window.backupLead(form.dataset.formName || form.id || 'lead', bk); } } catch (bkErr) {}
 
       // Cloudflare Turnstile writes its token into a hidden input once the
       // visitor passes the check. No token yet → hold the submission.
