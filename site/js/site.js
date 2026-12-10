@@ -195,7 +195,7 @@
       var sitekey = el.getAttribute('data-sitekey');
       if (!sitekey) return;
       el.setAttribute('data-rendered', 'true');
-      window.turnstile.render(el, { sitekey: sitekey });
+      window.turnstile.render(el, { sitekey: sitekey, appearance: 'interaction-only' });
     });
   }
 
@@ -245,7 +245,7 @@
       if (form.querySelector('.cf-turnstile') && (!token || !token.value)) {
         event.preventDefault();
         loadTurnstile(form);
-        window.alert('Please complete the security check before submitting.');
+        window.alert('Please wait a moment for the security check to finish, then submit again.');
         return;
       }
 
