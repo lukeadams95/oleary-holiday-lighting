@@ -286,21 +286,8 @@ def local_business_node(slug):
         "foundingDate": "2022",
         "parentOrganization": {"@id": ORG_ID},
     }
-    if slug in REVIEWS_ON_PAGE:
-        node["aggregateRating"] = {
-            "@type": "AggregateRating",
-            "ratingValue": "5.0",
-            "reviewCount": "44",
-        }
-        node["review"] = [
-            {
-                "@type": "Review",
-                "author": {"@type": "Person", "name": name},
-                "reviewRating": {"@type": "Rating", "ratingValue": "5", "bestRating": "5"},
-                "reviewBody": quote,
-            }
-            for name, quote in REVIEWS_ON_PAGE[slug]
-        ]
+    # Self-serving aggregateRating/review JSON-LD removed (G2 AI review cleanup, Dec 24 2026);
+    # visible reviews on the page are unchanged.
     return node
 
 
@@ -577,21 +564,8 @@ def mobile_nav(active_nav, active_service):
     return "\n".join(out)
 
 
-# Feedbucket review widget. Gated to the Cloudflare Pages preview host so the
-# client can leave feedback there and it never loads on the live site. Remove
-# this block (and the {feedbucket} slot below) once review is finished.
-FEEDBUCKET = """<script>
-  /* Feedbucket review widget — preview host only, never the live site. */
-  if (location.hostname === "oleary-holiday-lighting.pages.dev") {
-    (function (k) {
-      var s = document.createElement("script");
-      s.defer = true;
-      s.src = "https://cdn.feedbucket.app/assets/feedbucket.js";
-      s.dataset.feedbucket = k;
-      document.head.appendChild(s);
-    })("kRWOaFJvMYHvpk1CEI79");
-  }
-</script>"""
+# Feedbucket review widget removed from the published HTML (G2 AI review cleanup, Dec 24 2026).
+FEEDBUCKET = ""
 
 SHELL_HEAD_TOP = """<!DOCTYPE html>
 <html lang="en">
