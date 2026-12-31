@@ -298,3 +298,10 @@
     });
   });
 })();
+
+(function () {
+  var year = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", year: "numeric" }).format(new Date());
+  document.querySelectorAll("[data-copyright-year]").forEach(function (el) {
+    el.textContent = year;
+  });
+})();
